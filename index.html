@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Porcentajes - AutoVentas</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            red: '#dc2626', // Rojo deportivo principal
+                            lightRed: '#ef4444', // Rojo brillante para acentos
+                            dark: '#000000', // Negro absoluto
+                            panel: '#0a0a0a', // Gris hiper-oscuro
+                            grayBorder: '#1f2937' // Gris para bordes
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Animaciones suaves */
+        .fade-in { animation: fadeIn 0.4s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        /* Ocultar flechas en los inputs numéricos de forma estandarizada */
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+        input[type=number] { 
+            -moz-appearance: textfield; /* Para Firefox */
+            appearance: textfield;      /* Estándar para evitar advertencias */
+        }
+    </style>
+</head>
+<body class="bg-black text-neutral-300 font-sans min-h-screen p-3 sm:p-4 md:p-8 flex items-start sm:items-center justify-center selection:bg-brand-red selection:text-white bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-neutral-900 via-black to-black overflow-x-hidden">
+
+    <div class="max-w-6xl w-full grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-8 relative z-10">
+        
+        <!-- HEADER -->
+        <div class="md:col-span-12 flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-5 border-b border-white/10 pb-4 sm:pb-5">
+            <div class="bg-gradient-to-br from-neutral-900 to-black p-3 sm:p-3.5 rounded-xl border border-neutral-800 shadow-[0_0_25px_rgba(220,38,38,0.2)] relative overflow-hidden flex-shrink-0">
+                <div class="absolute inset-0 bg-brand-red/10 animate-pulse"></div>
+                <i data-lucide="car-front" class="text-brand-lightRed w-6 h-6 sm:w-7 sm:h-7 relative z-10"></i>
+            </div>
+            <div>
+                <h1 class="text-2xl sm:text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-white to-neutral-400 tracking-wide uppercase leading-tight">Calculadora <span class="text-brand-red font-light inline-block">| Auto</span></h1>
+                <p class="text-neutral-500 text-xs sm:text-sm mt-1 uppercase tracking-widest">Especialista en Financiamiento</p>
+            </div>
+        </div>
+
+        <!-- PANEL IZQUIERDO: INPUTS -->
+        <div class="md:col-span-4 space-y-6 flex flex-col">
+            <div class="bg-[#050505]/90 backdrop-blur-xl rounded-3xl p-5 sm:p-8 shadow-2xl border border-neutral-800 relative flex-grow">
+                <div class="absolute inset-0 bg-gradient-to-br from-brand-red/5 to-transparent rounded-3xl pointer-events-none"></div>
+
+                <h2 class="text-base sm:text-lg font-bold text-white mb-5 sm:mb-6 flex items-center gap-2 relative z-10">
+                    <i data-lucide="calculator" class="w-4 h-4 sm:w-5 sm:h-5 text-neutral-400"></i>
+                    Datos de Financiamiento
+                </h2>
+
+                <form id="calcForm" class="space-y-5 sm:space-y-6 relative z-10">
+                    <!-- Monto Crédito -->
+                    <div>
+                        <label class="block text-[10px] sm:text-[11px] font-bold uppercase tracking-widest text-neutral-400 mb-2">1. Valor a Financiar</label>
+                        <div class="relative group">
+                            <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                                <span class="text-neutral-600 font-bold group-focus-within:text-brand-red transition-colors">Q</span>
+                            </div>
+                            <input type="number" id="montoCredito" placeholder="101120.00" step="0.01" inputmode="decimal" onfocus="this.select()"
+                                class="w-full bg-black border border-neutral-800 rounded-2xl py-3 sm:py-3.5 pl-10 pr-4 text-white font-mono text-base sm:text-lg placeholder-neutral-800 focus:outline-none focus:border-brand-red/50 focus:ring-1 focus:ring-brand-red/50 transition-all shadow-inner">
+                        </div>
+                    </div>
+
+                    <!-- Monto Final -->
+                    <div>
+                        <label class="block text-[10px] sm:text-[11px] font-bold uppercase tracking-widest text-neutral-400 mb-2">2. Monto Final</label>
+                        <div class="relative group">
+                            <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                                <span class="text-neutral-600 font-bold group-focus-within:text-brand-red transition-colors">Q</span>
+                            </div>
+                            <input type="number" id="montoFinal" placeholder="112170.47" step="0.01" inputmode="decimal" onfocus="this.select()"
+                                class="w-full bg-black border border-neutral-800 rounded-2xl py-3 sm:py-3.5 pl-10 pr-4 text-white font-mono text-base sm:text-lg placeholder-neutral-800 focus:outline-none focus:border-brand-red/50 focus:ring-1 focus:ring-brand-red/50 transition-all shadow-inner">
+                        </div>
+                    </div>
+
+                    <!-- Cuota Mensual -->
+                    <div>
+                        <label class="block text-[10px] sm:text-[11px] font-bold uppercase tracking-widest text-neutral-400 mb-2">3. Cuota Mensual</label>
+                        <div class="relative group">
+                            <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                                <span class="text-neutral-600 font-bold group-focus-within:text-brand-red transition-colors">Q</span>
+                            </div>
+                            <input type="number" id="cuotaMensual" placeholder="56085.24" step="0.01" inputmode="decimal" onfocus="this.select()"
+                                class="w-full bg-black border border-neutral-800 rounded-2xl py-3 sm:py-3.5 pl-10 pr-4 text-white font-mono text-base sm:text-lg placeholder-neutral-800 focus:outline-none focus:border-brand-red/50 focus:ring-1 focus:ring-brand-red/50 transition-all shadow-inner">
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- REGRA DE DEDO (Ayudamemoria) -->
+            <div class="bg-gradient-to-r from-neutral-900 to-black rounded-2xl p-4 sm:p-5 border border-neutral-800 border-l-4 border-l-brand-red shadow-lg">
+                <h3 class="text-[10px] sm:text-[11px] uppercase tracking-widest font-bold text-neutral-400 flex items-center gap-2 mb-2 sm:mb-3">
+                    <i data-lucide="gauge" class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-brand-lightRed"></i>
+                    Guía Rápida de Plazos
+                </h3>
+                <ul class="text-xs sm:text-sm font-mono text-neutral-500 space-y-1 sm:space-y-2 grid grid-cols-2">
+                    <li><span class="text-neutral-300">10 Mes:</span> ~11%</li>
+                    <li><span class="text-neutral-300">12-18:</span> ~16.7%</li>
+                    <li><span class="text-neutral-300">24-36:</span> ~18%</li>
+                    <li><span class="text-neutral-300">48 Mes:</span> ~24.3%</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- PANEL DERECHO: RESULTADOS Y SPEECH -->
+        <div class="md:col-span-8 space-y-6">
+            
+            <!-- TARJETA 1: CARGA TOTAL -->
+            <div class="bg-[#050505]/90 backdrop-blur-xl rounded-3xl p-5 sm:p-7 shadow-2xl border border-neutral-800 relative overflow-hidden group hover:border-brand-red/30 transition-all duration-500 flex flex-col">
+                <div class="absolute -top-32 -right-32 w-64 h-64 sm:w-80 sm:h-80 bg-brand-red/10 rounded-full blur-3xl pointer-events-none group-hover:bg-brand-red/20 transition-all"></div>
+                
+                <h2 class="text-neutral-500 font-bold mb-3 sm:mb-4 uppercase tracking-widest text-[10px] sm:text-xs flex items-center gap-2 relative z-10">
+                    <span class="w-2 h-2 rounded-full bg-brand-red shadow-[0_0_8px_rgba(220,38,38,0.8)] flex-shrink-0"></span> Análisis 1: Carga Financiera
+                </h2>
+                
+                <div class="flex flex-col mb-4 sm:mb-5 relative z-10">
+                    <div class="flex flex-wrap items-baseline gap-2 sm:gap-3">
+                        <span id="resInteresNum" class="text-5xl sm:text-6xl md:text-7xl font-black text-transparent bg-clip-text bg-gradient-to-r from-white to-neutral-500 tracking-tight">0%</span>
+                        <span class="text-neutral-600 font-medium uppercase tracking-wider text-xs sm:text-sm mt-1 sm:mt-0">Extra sobre el auto</span>
+                    </div>
+                    <div class="mt-3 min-h-[2rem]">
+                        <span id="resInteresExactoBadge" class="hidden inline-flex items-center gap-1.5 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-lg bg-black border border-neutral-800 text-[10px] sm:text-xs font-mono text-neutral-500 shadow-inner w-fit">
+                            <i data-lucide="microscope" class="w-3 h-3 sm:w-3.5 sm:h-3.5 text-brand-red"></i> Matemático: <span id="resInteresExacto" class="text-white font-bold">0.0000%</span>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- SPEECH DE VENTA -->
+                <div class="bg-gradient-to-br from-neutral-900 to-black rounded-2xl p-4 sm:p-6 border border-neutral-800 relative z-10 shadow-lg mb-4 flex-grow">
+                    <i data-lucide="quote" class="w-8 h-8 sm:w-10 sm:h-10 text-neutral-800 absolute top-3 sm:top-4 right-3 sm:right-4 opacity-50"></i>
+                    <p class="text-neutral-300 text-base sm:text-lg md:text-xl italic leading-relaxed relative z-10">
+                        "Usted paga únicamente un <span id="resInteresText" class="text-white bg-brand-red font-black px-2 py-0.5 sm:px-2.5 sm:py-0.5 rounded shadow-sm">0%</span> de intereses totales sobre el monto financiado de su nuevo vehículo a lo largo del plazo."
+                    </p>
+                </div>
+
+                <!-- DETALLE DE LA FÓRMULA (ACORDEÓN) -->
+                <details class="group/detail relative z-10">
+                    <summary class="text-[10px] sm:text-xs text-neutral-500 uppercase tracking-widest flex items-center gap-2 cursor-pointer hover:text-neutral-300 transition-colors list-none select-none w-max py-2">
+                        <i data-lucide="chevron-down" class="w-3.5 h-3.5 sm:w-4 sm:h-4 transition-transform group-open/detail:rotate-180"></i> Ver desglose de calculadora
+                    </summary>
+                    <div class="mt-3 sm:mt-4 p-3 sm:p-5 bg-black rounded-xl border border-neutral-900 font-mono text-xs sm:text-sm text-neutral-500 space-y-2 sm:space-y-3 shadow-inner">
+                        <div class="flex justify-between items-center bg-neutral-900/40 p-2 sm:p-2.5 rounded-lg">
+                            <span>Final &divide; Crédito</span>
+                            <span id="calcCargaPaso1" class="text-neutral-300">0 &divide; 0 = 0.0000</span>
+                        </div>
+                        <div class="flex justify-between items-center bg-neutral-900/40 p-2 sm:p-2.5 rounded-lg">
+                            <span>Resultado - 1</span>
+                            <span id="calcCargaPaso2" class="text-neutral-300">0.0000 - 1 = 0.0000</span>
+                        </div>
+                        <div class="flex justify-between items-center bg-brand-red/10 border border-brand-red/20 p-2 sm:p-2.5 rounded-lg text-brand-lightRed font-bold">
+                            <span>Resultado &times; 100</span>
+                            <span id="calcCargaPaso3">0.0000 &times; 100 = 0.00%</span>
+                        </div>
+                        <div class="flex flex-col bg-neutral-900/80 border border-neutral-800 p-2 sm:p-3 rounded-lg text-[10px] sm:text-xs mt-2 sm:mt-3">
+                            <span class="text-neutral-400 mb-1 flex items-center gap-1 sm:gap-1.5"><i data-lucide="check-circle-2" class="w-3 h-3 sm:w-3.5 sm:h-3.5 text-brand-red"></i> Comprobación Perfecta:</span>
+                            <span id="calcCargaPrueba" class="text-neutral-300 font-bold tracking-tight">0 * 0% = Q0.00</span>
+                        </div>
+                    </div>
+                </details>
+            </div>
+
+            <!-- TARJETA 2: FACTOR DE CUOTA -->
+            <div class="bg-[#050505]/90 backdrop-blur-xl rounded-3xl p-5 sm:p-7 shadow-2xl border border-neutral-800 relative overflow-hidden group hover:border-neutral-600 transition-all duration-500 flex flex-col">
+                <div class="absolute -top-32 -right-32 w-64 h-64 sm:w-80 sm:h-80 bg-neutral-700/10 rounded-full blur-3xl pointer-events-none group-hover:bg-neutral-600/10 transition-all"></div>
+                
+                <h2 class="text-neutral-500 font-bold mb-3 sm:mb-4 uppercase tracking-widest text-[10px] sm:text-xs flex items-center gap-2 relative z-10">
+                    <span class="w-2 h-2 rounded-full bg-neutral-400 shadow-[0_0_8px_rgba(156,163,175,0.8)] flex-shrink-0"></span> Análisis 2: Peso Mensual de Cuota
+                </h2>
+                
+                <div class="flex flex-col mb-4 sm:mb-5 relative z-10">
+                    <div class="flex flex-wrap items-baseline gap-2 sm:gap-3">
+                        <span id="resFactorNum" class="text-5xl sm:text-6xl md:text-7xl font-black text-transparent bg-clip-text bg-gradient-to-r from-white to-neutral-500 tracking-tight">0%</span>
+                        <span class="text-neutral-600 font-medium uppercase tracking-wider text-xs sm:text-sm mt-1 sm:mt-0">de la deuda al mes</span>
+                    </div>
+                    <div class="mt-3 min-h-[2rem]">
+                        <span id="resFactorExactoBadge" class="hidden inline-flex items-center gap-1.5 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-lg bg-black border border-neutral-800 text-[10px] sm:text-xs font-mono text-neutral-500 shadow-inner w-fit">
+                            <i data-lucide="microscope" class="w-3 h-3 sm:w-3.5 sm:h-3.5 text-neutral-400"></i> Matemático: <span id="resFactorExacto" class="text-white font-bold">0.0000%</span>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- SPEECH DE VENTA -->
+                <div class="bg-gradient-to-br from-neutral-900 to-black rounded-2xl p-4 sm:p-6 border border-neutral-800 relative z-10 shadow-lg mb-4 flex-grow">
+                    <i data-lucide="quote" class="w-8 h-8 sm:w-10 sm:h-10 text-neutral-800 absolute top-3 sm:top-4 right-3 sm:right-4 opacity-50"></i>
+                    <p class="text-neutral-300 text-base sm:text-lg md:text-xl italic leading-relaxed relative z-10">
+                        "Cada mes, su pago representa apenas el <span id="resFactorText" class="text-black bg-white font-black px-2 py-0.5 sm:px-2.5 sm:py-0.5 rounded shadow-sm">0%</span> del total de la deuda de su auto."
+                    </p>
+                </div>
+
+                <!-- DETALLE DE LA FÓRMULA (ACORDEÓN) -->
+                <details class="group/detail relative z-10">
+                    <summary class="text-[10px] sm:text-xs text-neutral-500 uppercase tracking-widest flex items-center gap-2 cursor-pointer hover:text-neutral-300 transition-colors list-none select-none w-max py-2">
+                        <i data-lucide="chevron-down" class="w-3.5 h-3.5 sm:w-4 sm:h-4 transition-transform group-open/detail:rotate-180"></i> Ver desglose de calculadora
+                    </summary>
+                    <div class="mt-3 sm:mt-4 p-3 sm:p-5 bg-black rounded-xl border border-neutral-900 font-mono text-xs sm:text-sm text-neutral-500 space-y-2 sm:space-y-3 shadow-inner">
+                        <div class="flex justify-between items-center bg-neutral-900/40 p-2 sm:p-2.5 rounded-lg">
+                            <span>Cuota &divide; Monto Final</span>
+                            <span id="calcFactorPaso1" class="text-neutral-300">0 &divide; 0 = 0.0000</span>
+                        </div>
+                        <div class="flex justify-between items-center bg-neutral-800 border border-neutral-700 p-2 sm:p-2.5 rounded-lg text-white font-bold">
+                            <span>Resultado &times; 100</span>
+                            <span id="calcFactorPaso2">0.0000 &times; 100 = 0.00%</span>
+                        </div>
+                    </div>
+                </details>
+            </div>
+
+            <!-- ESTADO VACÍO / INSTRUCCIÓN -->
+            <div id="emptyState" class="text-center p-8 sm:p-14 border border-dashed border-neutral-800 rounded-3xl bg-[#050505] shadow-inner relative z-10">
+                <i data-lucide="car" class="w-10 h-10 sm:w-14 sm:h-14 text-neutral-800 mx-auto mb-4 sm:mb-5"></i>
+                <p class="text-neutral-500 font-medium text-base sm:text-lg uppercase tracking-wider">Ingresa los datos</p>
+                <p class="text-neutral-600 text-xs sm:text-sm mt-2">Cálculos exactos en tiempo real.</p>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // Inicializar iconos
+        lucide.createIcons();
+
+        // Obtener elementos DOM
+        const inputs = ['montoCredito', 'montoFinal', 'cuotaMensual'].map(id => document.getElementById(id));
+        const emptyState = document.getElementById('emptyState');
+        
+        // Elementos UI grandes (Redondeados)
+        const resInteresNum = document.getElementById('resInteresNum');
+        const resInteresText = document.getElementById('resInteresText');
+        const resFactorNum = document.getElementById('resFactorNum');
+        const resFactorText = document.getElementById('resFactorText');
+        
+        // Badges exactos
+        const badgeCarga = document.getElementById('resInteresExactoBadge');
+        const txtExactoCarga = document.getElementById('resInteresExacto');
+        const badgeFactor = document.getElementById('resFactorExactoBadge');
+        const txtExactoFactor = document.getElementById('resFactorExacto');
+        
+        // Desglose matemático
+        const calcCargaPaso1 = document.getElementById('calcCargaPaso1');
+        const calcCargaPaso2 = document.getElementById('calcCargaPaso2');
+        const calcCargaPaso3 = document.getElementById('calcCargaPaso3');
+        const calcFactorPaso1 = document.getElementById('calcFactorPaso1');
+        const calcFactorPaso2 = document.getElementById('calcFactorPaso2');
+
+        // Formateador
+        const formatNum = (num) => new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(num);
+
+        // Buscador de porcentaje exacto (El que cuadra los centavos)
+        function findExactPercentage(baseVal, targetVal) {
+            const rawP = (targetVal / baseVal) * 100;
+            let exactFormat = rawP.toFixed(2);
+            for (let i = 2; i <= 8; i++) {
+                let testP = parseFloat(rawP.toFixed(i));
+                let testCalc = Math.round((baseVal * (testP / 100)) * 100) / 100;
+                let expected = Math.round(targetVal * 100) / 100;
+                if (testCalc === expected) {
+                    exactFormat = rawP.toFixed(i);
+                    break;
+                }
+            }
+            return { stringVal: exactFormat, numVal: parseFloat(exactFormat) };
+        }
+
+        // Lógica para "Suavizar" el porcentaje para el pitch de ventas
+        function getRoundedDisplay(exactNum) {
+            if (Math.abs(exactNum - Math.round(exactNum)) < 0.05) {
+                return Math.round(exactNum).toString() + '%';
+            }
+            let rounded = Math.round(exactNum * 10) / 10;
+            if (rounded % 1 === 0) {
+                return rounded.toString() + '%';
+            }
+            return rounded.toFixed(1) + '%';
+        }
+
+        function calcularDatos() {
+            const credito = parseFloat(inputs[0].value);
+            const total = parseFloat(inputs[1].value);
+            const cuota = parseFloat(inputs[2].value);
+
+            if (credito > 0 && total > 0) {
+                
+                // --- 1. CÁLCULO DE CARGA TOTAL ---
+                const interesEnQuetzales = total - credito;
+                const exactData = findExactPercentage(credito, interesEnQuetzales);
+                
+                // Textos preparados
+                const exactStr = exactData.stringVal + '%';
+                const displayStr = getRoundedDisplay(exactData.numVal); // El número "bonito"
+                
+                // Actualizar interfaz grande (Ventas)
+                resInteresNum.textContent = displayStr;
+                resInteresText.textContent = displayStr;
+                
+                // Actualizar badge exacto (Calculadora)
+                txtExactoCarga.textContent = exactStr;
+                badgeCarga.classList.remove('hidden');
+
+                // Paso a paso oculto
+                const divCarga = exactData.numVal / 100; 
+                const divTotal = divCarga + 1; 
+                calcCargaPaso1.textContent = `${formatNum(total)} ÷ ${formatNum(credito)} = ${divTotal}`;
+                calcCargaPaso2.textContent = `${divTotal} - 1 = ${divCarga}`;
+                calcCargaPaso3.textContent = `${divCarga} × 100 = ${exactStr}`;
+                document.getElementById('calcCargaPrueba').textContent = `${formatNum(credito)} × ${exactStr} = Q${formatNum(interesEnQuetzales)} ( + Q${formatNum(credito)} = Q${formatNum(total)} )`;
+
+                // --- 2. CÁLCULO DE FACTOR DE CUOTA ---
+                if (cuota > 0) {
+                    const exactFactor = findExactPercentage(total, cuota);
+                    
+                    const exactFactorStr = exactFactor.stringVal + '%';
+                    const displayFactorStr = getRoundedDisplay(exactFactor.numVal); // El número "bonito"
+
+                    // Interfaz grande
+                    resFactorNum.textContent = displayFactorStr;
+                    resFactorText.textContent = displayFactorStr;
+                    
+                    // Badge exacto
+                    txtExactoFactor.textContent = exactFactorStr;
+                    badgeFactor.classList.remove('hidden');
+
+                    // Paso a paso
+                    const divFactor = exactFactor.numVal / 100;
+                    calcFactorPaso1.textContent = `${formatNum(cuota)} ÷ ${formatNum(total)} = ${divFactor}`;
+                    calcFactorPaso2.textContent = `${divFactor} × 100 = ${exactFactorStr}`;
+
+                } else {
+                    resFactorNum.textContent = '0%';
+                    resFactorText.textContent = '0%';
+                    badgeFactor.classList.add('hidden');
+                }
+                
+                // Esconder pantalla vacía y animar
+                emptyState.style.display = 'none';
+                resInteresNum.classList.remove('fade-in'); void resInteresNum.offsetWidth; resInteresNum.classList.add('fade-in');
+                resFactorNum.classList.remove('fade-in'); void resFactorNum.offsetWidth; resFactorNum.classList.add('fade-in');
+
+            } else {
+                emptyState.style.display = 'block';
+                badgeCarga.classList.add('hidden');
+                badgeFactor.classList.add('hidden');
+            }
+        }
+
+        inputs.forEach(input => input.addEventListener('input', calcularDatos));
+
+    </script>
+</body>
+</html>
